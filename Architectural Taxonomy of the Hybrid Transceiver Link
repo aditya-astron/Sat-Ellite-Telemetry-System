@@ -1,0 +1,41 @@
+Modern space communication systems operating in low Earth orbit (LEO) require reliable data links that can handle high data volumes during brief ground station passes.5 High-speed optical downlinks, or Free-Space Optics (FSO), offer data rates in the gigabit-per-second range.7 However, these links are highly susceptible to atmospheric attenuation, cloud blockages, and Mie scattering from heavy fog.9
+To maintain link availability, modern satellites use hybrid architectures.9 These systems pair a high-speed FSO downlink with an ultra-robust Radio Frequency (RF) fallback link, such as a Long Range (LoRa) channel.9
+The primary switching controller in this hybrid architecture acts as a deterministic state machine. It continuously monitors the FSO link margin to route telemetry packets.9 If the FSO margin falls below a critical threshold due to atmospheric conditions, the controller switches data routing to the LoRa channel.9
+
+
+
+                               +-----------------------------+
+                               |  Telemetry Source Pipeline  |
+                               +--------------+--------------+
+                                              |
+                                              v
+                               +-----------------------------+
+                               |     CCSDS Space Packet      |
+                               |   & PUS Framer (with CRC)   |
+                               +--------------+--------------+
+                                              |
+                                              v
+                               +-----------------------------+
+                               |    Systematic RS Encoder    |
+                               |          (255, 223)         |
+                               +--------------+--------------+
+                                              |
+                                              v
+                               +-----------------------------+
+                               |   Hybrid Link Controller    |
+                               |   - Monitored FSO Margin    |
+                               +--------------+-------+------+
+                                              |       |
+                       FSO Margin >= 3.0 dB   |       | FSO Margin < 3.0 dB
+                     +------------------------+       +------------------------+
+                     |                                                         |
+                     v                                                         v
+       +-------------+-------------+                             +-------------+-------------+
+       |   Primary FSO Transmitter  |                             |   Fallback RF LoRa Tx     |
+       |  - 1550 nm Carrier        |                             |  - 868 MHz Carrier        |
+       |  - High-Rate Transmit     |                             |  - SF7 to SF12 (ASF)      |
+       +---------------------------+                             +---------------------------+
+
+
+This hybrid approach also helps protect satellite communications against cybersecurity threats.12 Spacecraft telemetry links are vulnerable to adversarial tactics like command flooding, false data injection, storage exhaustion, and defense impairment.12 These threats can be analyzed using the Space Attack Research and Tactic Analysis (SPARTA) framework.12
+By monitoring real-time sliding-window statistics of the telemetry stream—such as the message count, inter-arrival time standard deviation, and message rates—the on-board computer can detect anomalies.12 If an anomaly or physical link degradation is detected, the switching controller can isolate the primary FSO link and divert secure communications to the adaptive LoRa channel.9
