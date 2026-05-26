@@ -1,0 +1,16 @@
+The application-layer data is packetized using the Consultative Committee for Space Data Systems (CCSDS) Space Packet Protocol (CCSDS 133.0-B-2).6 This protocol structures telemetry data into standardized space packets consisting of a mandatory 6-byte (48-bit) primary header, an optional secondary header, and a variable-length user data field.13
+The primary header contains three main sections: Packet Identification, Packet Sequence Control, and Packet Data Length.13 The bit-level layout of this primary header is structured as follows:
+( i have to add a table for your refernce ill add it soon #astron )
+For European Cooperation for Space Standardization (ECSS) compliant systems, the packet data field is formatted as a Packet Utilisation Standard (PUS) packet.15 PUS standardizes service types and subservices for commanding and telemetry.15
+To ensure packet integrity at the data link layer, a 2-byte cyclic redundancy check (CRC) is appended to the payload.15 This checksum is calculated using the CRC-CCITT polynomial:
+
+x^16+x^12+x^5+1
+
+which is implemented as the crc-ccitt-false algorithm with an initial value of 0xFFFF.15
+Above the space packet layer, the CCSDS protocol stack defines several transfer frame options 6:
+TM Transfer Frames (CCSDS 132.0-B-3): Standard frames used for downlink telemetry.6
+TC Transfer Frames (CCSDS 232.0-B-4): Frames designed for uplink telecommands.6
+AOS Transfer Frames (CCSDS 732.0-B-4): Advanced Orbital Systems frames designed for multi-service space links, adding an 8-bit spacecraft ID and a 24-bit frame counter.6
+USLP Transfer Frames (CCSDS 732.1-B-2): Unified Space Data Link Protocol frames that integrate multiple standard frames into a single format with a 16-bit spacecraft ID.6
+These transfer frames can be secured using Space Data Link Security (SDLS - CCSDS 355.0-B-2), which adds authentication (MAC) and encryption (AES-GCM) directly between the frame header and payload.6
+Reliable uplink telecommand delivery is managed by the COP-1 protocol (CCSDS 232.1-B-2).6 The ground station transmits command frames, and the spacecraft acknowledges receipt via a Command Link Control Word (CLCW) embedded in the next telemetry downlink frame.6 If an acknowledgment is missed within the active pass window, the ground station retransmits the frame.6
